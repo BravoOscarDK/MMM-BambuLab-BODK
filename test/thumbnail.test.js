@@ -26,3 +26,17 @@ test("prefer reported paths and ignore delayed results after job changes", async
   update(null);
   assert.deepEqual(sent, [null, "new", null]);
 });
+
+test("use the local project URL and plate file when param is unrelated", () => {
+  const update = thumbnails({}, () => {}, async (config, paths, plate) => {
+    received = [paths[0], plate];
+    return null;
+  });
+  let received;
+  update({ gcode_state: "running", url: "file:///mnt/sdcard0/cache/My%20Pot.3mf",
+    param: "other", gcode_file: "Metadata/plate_2.gcode" });
+  assert.deepEqual(received, ["/cache/My Pot.3mf", 2]);
+  assert.deepEqual(candidates({ url: "ftp:///sdcard/cache/A.3mf" }).slice(0, 1), ["/cache/A.3mf"]);
+  for (const url of ["https://example.org/A.3mf", "file:///cache/%2e%2e/A.3mf", "file:///A%0A.3mf"])
+    assert.deepEqual(candidates({ url }), []);
+});

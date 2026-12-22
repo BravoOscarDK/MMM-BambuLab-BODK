@@ -130,6 +130,8 @@ The example enables thumbnails. Omit `showPrintThumbnail` to disable file transf
 
 During preparation, printing or pause, the helper reads the reported 3MF path or a matching file in the printer root or /cache. It downloads up to 64 MiB in memory per attempt and keeps only the PNG for the active job. Missing files are retried on status reports up to twice, at least 30 seconds apart. No image appears for unavailable FTPS, missing or oversized previews (512 KiB or 2048 pixels per side), ambiguous plates or stale status. The remaining display works independently.
 
+The helper also checks local paths in the printer's `url` field. It never connects to a host supplied by that field. If all three download attempts fail, check the MagicMirror² server log for `Thumbnail unavailable`. No download starts until the printer reports a usable file path or job name.
+
 ## Language
 
 English is the default, independently of the MagicMirror² global language. Set the language in this module's `config`:
