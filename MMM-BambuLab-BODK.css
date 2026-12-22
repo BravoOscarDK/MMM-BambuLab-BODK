@@ -57,3 +57,4 @@
 .MMM-BambuLab-BODK .bambu-summary { gap: 8px; font-size: .9em; }
 .MMM-BambuLab-BODK .bambu-summary .bambu-row { gap: 5px; margin-bottom: 0; align-items: baseline; }
 .MMM-BambuLab-BODK .bambu-remaining { margin-left: auto; }
+.bambu-bodk .bambu-thumbnail { display: block; margin: 5px auto; max-width: 100%; object-fit: contain; }

@@ -10,7 +10,7 @@ Inspired by [MMM-Bambulink](https://github.com/TAGinside/MMM-Bambulink) and [MMM
 
 ### Preview
 
-Default display with a fictional print job and AMS filament slots. English is the default language.
+Fictional print job with the optional 3MF thumbnail enabled and AMS filament slots.
 
 ![BambuLab example with fictional data](docs/images/example.png)
 
@@ -49,6 +49,8 @@ Add this entry to the `modules` array in `~/MagicMirror/config/config.js`, then 
     serial: "YOUR_PRINTER_SERIAL",
     accessCode: "YOUR_LAN_ACCESS_CODE",
     printerName: "My Bambu Lab",
+    showPrintThumbnail: true,
+    thumbnailSize: 80,
     language: "en",
     showAMSHumidity: true,
     showAMSTemperature: true,
@@ -86,6 +88,8 @@ All display options accept `true` or `false` independently:
 | `showConnection` | `true` | Connection status |
 | `showStatus` | `true` | Printer state |
 | `showFile` | `true` | Job/file name |
+| `showPrintThumbnail` | `false` | Center the embedded 3MF preview below the file row, independently of `showFile` |
+| `thumbnailSize` | `80` | Square image size in pixels (32–256) |
 | `showProgress` | `true` | Percentage and progress bar |
 | `showRemaining` | `true` | Remaining hours and minutes |
 | `showFinishTime` | `true` | Estimated completion time while RUNNING (24-hour clock) |
@@ -119,6 +123,12 @@ For a quick theme change, use the following overrides.
 ```
 
 You can also style `.bambu-title`, `.bambu-row`, `.bambu-label`, `.bambu-value`, `.bambu-progress` and `.bambu-tray`. Standard MagicMirror² `header`, `position` and `classes` options are supported.
+
+### 3MF thumbnails
+
+The example enables thumbnails. Omit `showPrintThumbnail` to disable file transfers. The helper uses the same LAN credentials and TLS verification setting over implicit FTPS (TCP 990 plus passive data connections). Use a trusted LAN. Support depends on local file access and firmware, regardless of printer model.
+
+During preparation, printing or pause, the helper reads the reported 3MF path or a matching file in the printer root or /cache. It downloads up to 64 MiB in memory per attempt and keeps only the PNG for the active job. Missing files are retried on status reports up to twice, at least 30 seconds apart. No image appears for unavailable FTPS, missing or oversized previews (512 KiB or 2048 pixels per side), ambiguous plates or stale status. The remaining display works independently.
 
 ## Language
 

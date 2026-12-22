@@ -5,6 +5,7 @@ Module.register("MMM-BambuLab-BODK", {
     rejectUnauthorized: false, language: "en", layout: "default", width: "320px",
     animationSpeed: 300, staleAfter: 180000, hideWhenIdle: false,
     showPrinterName: true, showConnection: true, showStatus: true, showFile: true,
+    showPrintThumbnail: false, thumbnailSize: 80,
     showProgress: true, showRemaining: true, showFinishTime: true, showLayers: true,
     showTemperatures: true, showChamber: false, showFans: false, showSpeed: false,
     showAMSHumidity: true, showAMSTemperature: true,
@@ -24,15 +25,24 @@ Module.register("MMM-BambuLab-BODK", {
   configure() {
     const { host, port, serial, accessCode, rejectUnauthorized } = this.config;
     this.sendSocketNotification("BAMBU_CONFIG", { id: this.identifier,
-      config: { host, port, serial, accessCode, rejectUnauthorized } });
+      config: { host, port, serial, accessCode, rejectUnauthorized, showPrintThumbnail: this.config.showPrintThumbnail } });
   },
-  suspend() { clearInterval(this.timer); },
+  suspend() {
+    clearInterval(this.timer);
+    this.thumbnail = null;
+    this.sendSocketNotification("BAMBU_SUSPEND", { id: this.identifier });
+  },
   resume() {
     clearInterval(this.timer);
     this.timer = setInterval(() => this.updateDom(0), 30000);
     this.configure(); this.updateDom(0);
   },
   socketNotificationReceived(notification, payload) {
+    if (notification === "BAMBU_THUMBNAIL" && payload.id === this.identifier) {
+      this.thumbnail = payload.image;
+      this.updateDom(0);
+      return;
+    }
     if (notification !== "BAMBU_STATUS" || payload.id !== this.identifier) return;
     const state = payload.status?.state;
     if (this.config.notifications && payload.connection === "connected" && this.previousState &&
@@ -83,6 +93,15 @@ Module.register("MMM-BambuLab-BODK", {
     }
     if (!r.updated) { add("", this.t("waiting"), "bambu-waiting"); return root; }
     if (c.showFile && s.file) add(this.t("file"), s.file, "bambu-file");
+    if (c.showPrintThumbnail === true && !stale && this.thumbnail && ["RUNNING", "PAUSE", "PREPARE"].includes(s.state)) {
+      const image = document.createElement("img");
+      image.className = "bambu-thumbnail";
+      image.alt = s.file || "";
+      image.width = image.height = Number.isInteger(c.thumbnailSize) ? Math.min(256, Math.max(32, c.thumbnailSize)) : 80;
+      image.onerror = () => image.remove();
+      image.src = this.thumbnail;
+      root.appendChild(image);
+    }
     if (c.showLayers) add(this.t("layers"), `${n(s.layer)} / ${n(s.layers)}`, "bambu-layers");
     if (c.showProgress || c.showRemaining) {
       const summary = document.createElement("div");

@@ -15,6 +15,8 @@
     showConnection: true,
     showStatus: true,
     showFile: true,
+    showPrintThumbnail: false,
+    thumbnailSize: 80,
     showProgress: true,
     showRemaining: true,
     showFinishTime: true,

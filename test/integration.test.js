@@ -67,6 +67,15 @@ test("frontend renders safe text and respects all display switches", () => {
   definition.config.staleAfter = Infinity;
   Object.assign(definition.reading.status, { remaining: 65, nozzle: 220, nozzleTarget: 225, bed: 60, bedTarget: 65 });
   const root = definition.getDom();
+  assert.equal(definition.config.showPrintThumbnail, false);
+  definition.thumbnail = "sample.png";
+  definition.config.showPrintThumbnail = true;
+  const preview = definition.getDom().children;
+  const fileIndex = preview.findIndex(row => row.className.includes("bambu-file"));
+  assert.equal(preview[fileIndex + 1].src, "sample.png");
+  assert.equal(preview[fileIndex + 1].width, 80);
+  definition.config.showPrintThumbnail = false;
+  assert.ok(!definition.getDom().children.some(row => row.src));
   const rows = root.children.map(row => row.children.map(child => child.textContent));
   assert.deepEqual(rows[0], ["Bambu Lab", ""]);
   assert.deepEqual(rows[1], ["Connected", "Printing"]);
