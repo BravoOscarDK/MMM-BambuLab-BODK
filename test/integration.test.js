@@ -50,9 +50,21 @@ test("frontend renders safe text and respects all display switches", () => {
     setInterval, clearInterval, Date
   };
   vm.createContext(context);
-  vm.runInContext(source("translations.js"), context);
   vm.runInContext(source("MMM-BambuLab-BODK.js"), context);
   definition.config = { ...definition.defaults }; definition.translate = key => key;
+  definition.reading = { connection: "connecting" };
+  assert.equal(definition.getDom().lastChild.children[0].textContent, "connecting");
+  const loaded = new Set(["translations.js"]);
+  definition.file = name => "modules/MMM-BambuLab-BODK/" + name;
+  for (const script of definition.getScripts()) {
+    if (!loaded.has(script.toLowerCase())) vm.runInContext(source(path.basename(script)), context);
+  }
+  assert.equal(definition.getDom().lastChild.children[0].textContent, "Connecting…");
+  definition.config.language = "da-DK";
+  assert.equal(definition.t("remaining"), "Resterende");
+  definition.config.language = "xx";
+  assert.equal(definition.t("remaining"), "Remaining");
+  definition.config.language = "en";
   assert.equal(definition.config.language, "en");
   context.config.language = "da";
   assert.equal(definition.t("status"), "Status");

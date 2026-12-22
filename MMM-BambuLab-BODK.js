@@ -13,7 +13,7 @@ Module.register("MMM-BambuLab-BODK", {
     notifications: false, notificationStates: ["RUNNING", "PAUSE", "FINISH", "FAILED"]
   },
   getStyles() { return ["MMM-BambuLab-BODK.css"]; },
-  getScripts() { return ["translations.js"]; },
+  getScripts() { return [this.file("translations.js")]; },
   start() {
     this.reading = { connection: "connecting" };
     this.previousState = null;
@@ -55,8 +55,10 @@ Module.register("MMM-BambuLab-BODK", {
     this.reading = payload; this.updateDom(this.config.animationSpeed);
   },
   t(key) {
-    const language = String(this.config.language || config.language || "en").toLowerCase().split("-")[0];
-    return BambuBodkTexts[language]?.[key] || BambuBodkTexts.en[key] || key;
+    const language = String(this.config.language || "en").toLowerCase().split("-")[0];
+    const texts = globalThis.BambuBodkTexts;
+    key ||= "UNKNOWN";
+    return texts?.[language]?.[key] || texts?.en?.[key] || key;
   },
   getDom() {
     const c = this.config, r = this.reading, s = r.status || {};

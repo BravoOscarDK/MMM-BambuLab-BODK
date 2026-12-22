@@ -156,6 +156,11 @@ Restart MagicMirror² using your usual startup method. Keep your module settings
 
 ## Troubleshooting
 
+If the display shows `undefined` at startup, check the browser console for
+`BambuBodkTexts is not defined`. Update the module and reload the display.
+The module now requests its own translations by path so other modules can
+load files with the same name.
+
 Each AMS gets a row only when it reports a visible reading. Sensor availability depends on the hardware and firmware. The module uses MQTT `humidity_raw` (1–100%) or falls back to `humidity` (1–5). It treats zero readings as unavailable and displays `temp` only between 0 and 100 °C (exclusive).
 
 For connection errors, check IP address, port, serial number, LAN access code, local access settings and firewall. The module reconnects every five seconds. "Waiting for printer data" means MQTT is connected but no report has arrived. Error codes are displayed as reported; consult Bambu Lab for their meaning.
