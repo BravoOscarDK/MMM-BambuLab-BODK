@@ -122,9 +122,10 @@ Module.register("MMM-BambuLab-BODK", {
     }
     if (c.showFinishTime) add(this.t("finishTime"), !stale && s.state === "RUNNING" && s.remaining !== null
       ? new Date(r.updated + s.remaining * 60000).toLocaleTimeString(c.language || config.language || "en", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "—", "bambu-finish");
+    const degrees = value => value == null ? n(value) : Math.round(value);
     if (c.showTemperatures) {
-      add(`${this.t("nozzle")} ${n(s.nozzle)} / ${n(s.nozzleTarget)} °C`,
-        `${this.t("bed")} ${n(s.bed)} / ${n(s.bedTarget)} °C`, "bambu-pair bambu-temperatures");
+      add(`${this.t("nozzle")} ${degrees(s.nozzle)} / ${degrees(s.nozzleTarget)} °C`,
+        `${this.t("bed")} ${degrees(s.bed)} / ${degrees(s.bedTarget)} °C`, "bambu-pair bambu-temperatures");
     }
     for (const reading of s.amsReadings || []) {
       const humidity = c.showAMSHumidity && reading.humidity;
@@ -132,9 +133,9 @@ Module.register("MMM-BambuLab-BODK", {
       if (!humidity && temperature == null) continue;
       const label = `AMS ${reading.unit + 1}`;
       add(humidity ? `${label} · ${this.t("humidity")} ${humidity}` : label,
-        temperature == null ? "" : `${temperature} °C`, "bambu-pair bambu-temperatures bambu-ams-reading");
+        temperature == null ? "" : `${degrees(temperature)} °C`, "bambu-pair bambu-temperatures bambu-ams-reading");
     }
-    if (c.showChamber) add(this.t("chamber"), `${n(s.chamber)} °C`, "bambu-chamber");
+    if (c.showChamber) add(this.t("chamber"), `${degrees(s.chamber)} °C`, "bambu-chamber");
     if (c.showFans) for (const key of ["fan", "auxiliaryFan", "chamberFan"]) {
       add(this.t(key), s[key] === null ? "—" : `${Math.round(Math.min(15, Math.max(0, s[key])) / 15 * 100)}%`, "bambu-" + key);
     }

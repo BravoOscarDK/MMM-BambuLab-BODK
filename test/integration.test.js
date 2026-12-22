@@ -77,7 +77,7 @@ test("frontend renders safe text and respects all display switches", () => {
   } };
   definition.reading.updated = new Date().setHours(21, 0, 0, 0);
   definition.config.staleAfter = Infinity;
-  Object.assign(definition.reading.status, { remaining: 65, nozzle: 220, nozzleTarget: 225, bed: 60, bedTarget: 65 });
+  Object.assign(definition.reading.status, { remaining: 65, nozzle: 219.7, nozzleTarget: 225.2, bed: 60.4, bedTarget: 64.5 });
   const root = definition.getDom();
   assert.equal(definition.config.showPrintThumbnail, false);
   definition.thumbnail = "sample.png";
@@ -113,7 +113,7 @@ test("frontend renders safe text and respects all display switches", () => {
     { id: "2", humidity_raw: "255", humidity: "0", temp: "255" }
   ] } }).amsReadings;
   assert.equal(definition.getDom().children[8].children[0].textContent, "AMS 1 · Humidity 2/5");
-  assert.deepEqual(readings(), [["AMS 1 · Humidity 2/5", ""], ["AMS 2 · Humidity 32%", "25.4 °C"]]);
+  assert.deepEqual(readings(), [["AMS 1 · Humidity 2/5", ""], ["AMS 2 · Humidity 32%", "25 °C"]]);
   definition.config.language = "da-DK";
   definition.config.showAMSTemperature = false;
   assert.deepEqual(readings()[1], ["AMS 2 · Fugt 32%", ""]);
@@ -122,7 +122,7 @@ test("frontend renders safe text and respects all display switches", () => {
   definition.config.showAMSHumidity = false;
   assert.deepEqual(readings(), []);
   definition.config.showAMSTemperature = true;
-  assert.deepEqual(readings(), [["AMS 2", "25.4 °C"]]);
+  assert.deepEqual(readings(), [["AMS 2", "25 °C"]]);
   definition.config.showAMSHumidity = true;
   definition.config.language = "en";
   definition.reading.status.amsReadings = [];
