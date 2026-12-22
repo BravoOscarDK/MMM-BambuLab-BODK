@@ -132,6 +132,8 @@ During preparation, printing or pause, the helper reads the reported 3MF path or
 
 The helper also checks local paths in the printer's `url` field. It never connects to a host supplied by that field. If all three download attempts fail, check the MagicMirror² server log for `Thumbnail unavailable`. No download starts until the printer reports a usable file path or job name.
 
+For a print named `Model_plate_3`, the helper tries the full job name first, then looks for `Model.gcode.3mf` or `Model.3mf`. If multiple previews exist and the printer supplies no explicit plate number, the suffix selects plate 3.
+
 ## Language
 
 English is the default, independently of the MagicMirror² global language. Set the language in this module's `config`:

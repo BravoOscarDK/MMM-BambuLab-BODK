@@ -40,3 +40,17 @@ test("use the local project URL and plate file when param is unrelated", () => {
   for (const url of ["https://example.org/A.3mf", "file:///cache/%2e%2e/A.3mf", "file:///A%0A.3mf"])
     assert.deepEqual(candidates({ url }), []);
 });
+
+test("resolve a numbered print job to its project and select the hinted plate", async () => {
+  const zip = Buffer.from("UEsDBBQAAAAIAAtsll10H9aiRAAAAEQAAAAUAAAATWV0YWRhdGEvcGxhdGVfMS5wbmfrDPBz5+WS4mJgYOD19HAJYmBgYARhDhYGBoatMjxMDAwM3J4ujiEVt5L//JdnYGZmYni/2HUmAwMDg6ern8s6p4QmAFBLAwQUAAAACAALbJZddB/WokQAAABEAAAAFAAAAE1ldGFkYXRhL3BsYXRlXzMucG5n6wzwc+flkuJiYGDg9fRwCWJgYGAEYQ4WBgaGrTI8TAwMDNyeLo4hFbeS//yXZ2BmZmJ4v9h1JgMDA4Onq5/LOqeEJgBQSwECFAAUAAAACAALbJZddB/WokQAAABEAAAAFAAAAAAAAAAAAAAAgAEAAAAATWV0YWRhdGEvcGxhdGVfMS5wbmdQSwECFAAUAAAACAALbJZddB/WokQAAABEAAAAFAAAAAAAAAAAAAAAgAF2AAAATWV0YWRhdGEvcGxhdGVfMy5wbmdQSwUGAAAAAAIAAgCEAAAA7AAAAAAA", "base64");
+  let args;
+  const update = thumbnails({}, () => {}, async (...values) => { args = values; return null; });
+  update({ gcode_state: "RUNNING", subtask_name: "Model_P1S_plate_3" });
+  const [, paths, plate, , hint] = args;
+  assert.equal(paths[0], "/Model_P1S_plate_3.gcode.3mf");
+  assert.ok(paths.includes("/cache/Model_P1S.3mf"));
+  assert.equal(hint, 3);
+  assert.equal(await extract(zip, plate), null);
+  assert.match(await extract(zip, plate, hint), /^data:image\/png/);
+  assert.equal(await extract(zip, 2, hint), null);
+});
