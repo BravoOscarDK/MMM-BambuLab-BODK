@@ -100,7 +100,7 @@ Unreported values display as `—`. Progress appears on the left and remaining t
 
 ### Styling
 
-Copy the desired rules from [custom.example.css](custom.example.css) into `~/MagicMirror/css/custom.css`. The file includes separate sizes and colors for each field, the progress bar and AMS indicators. A green dot highlights fresh RUNNING reports. The active AMS slot shows an arrow before the filament color and material.
+Copy the desired rules from [custom.example.css](custom.example.css) into `~/MagicMirror/css/custom.css`. The file includes separate sizes and colors for each field, the progress bar and AMS indicators. Fresh status reports use bold text and a matching dot. Ready is white, Preparing orange, Slicing purple, Printing green, Paused yellow, Finished blue, Failed red and Unknown gray. The highlight disappears when data becomes stale. The active AMS slot shows an arrow before the filament color and material.
 
 For a quick theme change, use the following overrides.
 

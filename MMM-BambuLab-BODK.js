@@ -66,7 +66,14 @@ Module.register("MMM-BambuLab-BODK", {
     if (c.showConnection || showState) {
       const status = add(c.showConnection ? this.t(r.connection) : "", showState ? this.t(s.state) : "",
         "bambu-pair bambu-status bambu-" + r.connection);
-      if (showState && !stale && s.state === "RUNNING") status.lastChild.className += " bambu-printing";
+      if (showState && !stale) {
+        const states = {
+          IDLE: "ready", PREPARE: "preparing", SLICING: "slicing", RUNNING: "printing",
+          PAUSE: "paused", FINISH: "finished", FAILED: "failed", UNKNOWN: "unknown"
+        };
+        const state = Object.hasOwn(states, s.state) ? states[s.state] : "unknown";
+        status.lastChild.className += ` bambu-state bambu-${state}`;
+      }
     }
     if (stale) add("", this.t("stale"), "bambu-warning bambu-stale");
     if (r.connection !== "connected") {

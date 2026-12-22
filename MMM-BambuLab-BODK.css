@@ -24,8 +24,16 @@
 .MMM-BambuLab-BODK .bambu-title { gap: 0; }
 .MMM-BambuLab-BODK .bambu-temperatures { font-size: .9em; gap: 8px; }
 
-.MMM-BambuLab-BODK .bambu-printing { color: var(--bambu-accent); font-weight: 600; }
-.MMM-BambuLab-BODK .bambu-printing::before {
+.MMM-BambuLab-BODK .bambu-state { font-weight: 600; }
+.MMM-BambuLab-BODK .bambu-status .bambu-ready { color: #ffffff; }
+.MMM-BambuLab-BODK .bambu-status .bambu-preparing { color: #ff9f43; }
+.MMM-BambuLab-BODK .bambu-status .bambu-slicing { color: #c792ff; }
+.MMM-BambuLab-BODK .bambu-status .bambu-printing { color: var(--bambu-accent); }
+.MMM-BambuLab-BODK .bambu-status .bambu-paused { color: #ffe066; }
+.MMM-BambuLab-BODK .bambu-status .bambu-finished { color: #62b5ff; }
+.MMM-BambuLab-BODK .bambu-status .bambu-failed { color: #ff6262; }
+.MMM-BambuLab-BODK .bambu-status .bambu-unknown { color: #999999; }
+.MMM-BambuLab-BODK .bambu-state::before {
   content: "";
   display: inline-block;
   width: .45em;

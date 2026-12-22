@@ -13,8 +13,16 @@
 .MMM-BambuLab-BODK .bambu-status .bambu-label { font-size: 1em; color: #ffba69; }
 .MMM-BambuLab-BODK .bambu-connected .bambu-label { font-size: 1em; color: #74c69d; }
 .MMM-BambuLab-BODK .bambu-status .bambu-value { font-size: 1em; color: #ccc; }
-.MMM-BambuLab-BODK .bambu-status .bambu-printing { font-size: 1em; color: #74c69d; font-weight: 600; }
-.MMM-BambuLab-BODK .bambu-printing::before { width: .45em; height: .45em; background: currentColor; }
+.MMM-BambuLab-BODK .bambu-status .bambu-state { font-size: 1em; font-weight: 600; }
+.MMM-BambuLab-BODK .bambu-status .bambu-ready { color: #ffffff; }
+.MMM-BambuLab-BODK .bambu-status .bambu-preparing { color: #ff9f43; }
+.MMM-BambuLab-BODK .bambu-status .bambu-slicing { color: #c792ff; }
+.MMM-BambuLab-BODK .bambu-status .bambu-printing { color: var(--bambu-accent); }
+.MMM-BambuLab-BODK .bambu-status .bambu-paused { color: #ffe066; }
+.MMM-BambuLab-BODK .bambu-status .bambu-finished { color: #62b5ff; }
+.MMM-BambuLab-BODK .bambu-status .bambu-failed { color: #ff6262; }
+.MMM-BambuLab-BODK .bambu-status .bambu-unknown { color: #999999; }
+.MMM-BambuLab-BODK .bambu-state::before { width: .45em; height: .45em; background: currentColor; }
 
 /* Print job. Use .bambu-label or .bambu-value to target just one side. */
 .MMM-BambuLab-BODK .bambu-file .bambu-label { font-size: 1em; color: #aaa; }

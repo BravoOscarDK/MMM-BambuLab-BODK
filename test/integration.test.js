@@ -84,6 +84,25 @@ test("frontend renders safe text and respects all display switches", () => {
   assert.deepEqual(rows[7], ["Nozzle 220 / 225 °C", "Bed 60 / 65 °C"]);
   assert.ok(root.children.some(row => row.children.some(child => child.textContent === "<img src=x>")));
   assert.match(root.children[1].lastChild.className, /bambu-printing/);
+  for (const [code, label] of Object.entries({
+    IDLE: "Ready", PREPARE: "Preparing", SLICING: "Slicing", RUNNING: "Printing",
+    PAUSE: "Paused", FINISH: "Finished", FAILED: "Failed", UNKNOWN: "Unknown"
+  })) {
+    definition.reading.status.state = code;
+    const value = definition.getDom().children[1].lastChild;
+    assert.equal(value.textContent, label);
+    assert.equal(value.className, `bambu-value bambu-state bambu-${label.toLowerCase()}`);
+  }
+  definition.reading.status.state = "RUNNING";
+  definition.config.language = "da";
+  const danish = definition.getDom().children[1].lastChild;
+  assert.equal(danish.textContent, "Printer");
+  assert.match(danish.className, /bambu-printing/);
+  definition.config.language = "en";
+  definition.config.staleAfter = 0;
+  definition.reading.updated = Date.now() - 1000;
+  assert.doesNotMatch(definition.getDom().children[1].lastChild.className, /bambu-state/);
+  definition.config.staleAfter = Infinity;
   definition.reading.status.state = "PAUSE";
   definition.reading.status.trays = [true, false].map((active, slot) =>
     ({ active, unit: 0, slot, color: "#123456", type: "PLA" }));
