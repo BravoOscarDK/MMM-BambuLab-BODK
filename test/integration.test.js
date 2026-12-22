@@ -63,8 +63,43 @@ test("frontend renders safe text and respects all display switches", () => {
   definition.reading = { connection: "connected", updated: Date.now(), status: {
     ...require("../lib/status").normalize({ gcode_state: "RUNNING", subtask_name: "<img src=x>", mc_percent: 20 })
   } };
+  definition.reading.updated = new Date().setHours(21, 0, 0, 0);
+  definition.config.staleAfter = Infinity;
+  Object.assign(definition.reading.status, { remaining: 65, nozzle: 220, nozzleTarget: 225, bed: 60, bedTarget: 65 });
   const root = definition.getDom();
+  const rows = root.children.map(row => row.children.map(child => child.textContent));
+  assert.deepEqual(rows[0], ["Bambu Lab", ""]);
+  assert.deepEqual(rows[1], ["Connected", "Printing"]);
+  assert.deepEqual(rows.slice(2, 4).map(row => row[0]), ["Print file", "Layers"]);
+  assert.deepEqual(root.children[4].children.map(group => group.children.map(el => el.textContent)),
+    [["Progress", "20%"], ["Remaining", "1h 5m"]]);
+  assert.equal(root.children[5].className, "bambu-progress");
+  definition.config.showProgress = false;
+  const timeOnly = definition.getDom();
+  assert.equal(timeOnly.children[4].children.length, 1);
+  assert.equal(timeOnly.children[4].lastChild.children[0].textContent, "Remaining");
+  assert.equal(timeOnly.children[5].children[0].textContent, "Estimated finish");
+  definition.config.showProgress = true;
+  assert.deepEqual(rows[6], ["Estimated finish", "22:05"]);
+  assert.deepEqual(rows[7], ["Nozzle 220 / 225 °C", "Bed 60 / 65 °C"]);
   assert.ok(root.children.some(row => row.children.some(child => child.textContent === "<img src=x>")));
+  assert.match(root.children[1].lastChild.className, /bambu-printing/);
+  definition.reading.status.state = "PAUSE";
+  definition.reading.status.trays = [true, false].map((active, slot) =>
+    ({ active, unit: 0, slot, color: "#123456", type: "PLA" }));
+  const paused = definition.getDom();
+  assert.doesNotMatch(paused.children[1].lastChild.className, /bambu-printing/);
+  const active = paused.lastChild.children[0].lastChild;
+  assert.equal(active.children[0].textContent, "▶");
+  assert.equal(active.children[1].style.backgroundColor, "#123456");
+  assert.equal(active.textContent, "PLA");
+  assert.equal(paused.lastChild.lastChild.lastChild.children.length, 1);
+  definition.reading.status.trays = [[1, 1], [0, 3], [0, 1], [0, 0], [0, 2]].map(
+    ([unit, slot]) => ({ unit: String(unit), slot: String(slot), type: "PLA" }));
+  const pairs = definition.getDom().children.slice(-3);
+  assert.deepEqual(pairs.map(pair => pair.children.map(cell => cell.children[0].textContent)),
+    [["AMS 1.1", "AMS 1.2"], ["AMS 1.3", "AMS 1.4"], ["AMS 2.2"]]);
+  assert.equal(pairs[2].lastChild.style.gridColumn, "2");
   for (const key of Object.keys(definition.config)) if (key.startsWith("show")) definition.config[key] = false;
   assert.equal(definition.getDom().children.length, 0);
   definition.reading.connection = "offline"; assert.equal(definition.getDom().children.length, 1);

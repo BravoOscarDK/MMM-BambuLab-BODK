@@ -1,0 +1,56 @@
+/* Copy desired rules into ~/MagicMirror/css/custom.css. */
+.MMM-BambuLab-BODK .bambu-bodk {
+  --bambu-font-size: 19px;
+  --bambu-gap: 7px;
+  --bambu-accent: #74c69d;
+  --bambu-track: #282828;
+  --bambu-warning: #ffba69;
+  color: #aaa;
+}
+
+/* Printer, connection and state */
+.MMM-BambuLab-BODK .bambu-title { font-size: 1.2em; color: #fff; }
+.MMM-BambuLab-BODK .bambu-status .bambu-label { font-size: 1em; color: #ffba69; }
+.MMM-BambuLab-BODK .bambu-connected .bambu-label { font-size: 1em; color: #74c69d; }
+.MMM-BambuLab-BODK .bambu-status .bambu-value { font-size: 1em; color: #ccc; }
+.MMM-BambuLab-BODK .bambu-status .bambu-printing { font-size: 1em; color: #74c69d; font-weight: 600; }
+.MMM-BambuLab-BODK .bambu-printing::before { width: .45em; height: .45em; background: currentColor; }
+
+/* Print job. Use .bambu-label or .bambu-value to target just one side. */
+.MMM-BambuLab-BODK .bambu-file .bambu-label { font-size: 1em; color: #aaa; }
+.MMM-BambuLab-BODK .bambu-file .bambu-value { font-size: 1em; color: #ddd; }
+.MMM-BambuLab-BODK .bambu-layers .bambu-label { font-size: 1em; color: #aaa; }
+.MMM-BambuLab-BODK .bambu-layers .bambu-value { font-size: 1em; color: #ddd; }
+.MMM-BambuLab-BODK .bambu-summary { font-size: .9em; gap: 8px; }
+.MMM-BambuLab-BODK .bambu-percent .bambu-label { font-size: 1em; color: #aaa; }
+.MMM-BambuLab-BODK .bambu-percent .bambu-value { font-size: 1em; color: #ddd; }
+.MMM-BambuLab-BODK .bambu-remaining .bambu-label { font-size: 1em; color: #aaa; }
+.MMM-BambuLab-BODK .bambu-remaining .bambu-value { font-size: 1em; color: #ddd; }
+.MMM-BambuLab-BODK .bambu-finish .bambu-label { font-size: 1em; color: #aaa; }
+.MMM-BambuLab-BODK .bambu-finish .bambu-value { font-size: 1em; color: #ddd; }
+.MMM-BambuLab-BODK .bambu-progress { height: 7px; background: #282828; border-radius: 8px; }
+.MMM-BambuLab-BODK .bambu-progress > div { background: #74c69d; }
+
+/* Nozzle (left) and bed (right) */
+.MMM-BambuLab-BODK .bambu-temperatures .bambu-label { font-size: 17px; color: #ffc98c; }
+.MMM-BambuLab-BODK .bambu-temperatures .bambu-value { font-size: 17px; color: #9acfff; }
+
+/* AMS slot, material, selection arrow and filament swatch.
+   The fill comes from the printer. Use background-color: #fff !important;
+   on the swatch only if you want to replace all reported colors. */
+.MMM-BambuLab-BODK .bambu-ams-pair { font-size: .82em; column-gap: 16px; }
+.MMM-BambuLab-BODK .bambu-tray .bambu-label { font-size: 1em; color: #aaa; }
+.MMM-BambuLab-BODK .bambu-tray .bambu-value { font-size: 1em; color: #ddd; gap: 4px; }
+.MMM-BambuLab-BODK .bambu-selected { font-size: .8em; color: #74c69d; }
+.MMM-BambuLab-BODK .bambu-tray i { width: 12px; height: 12px; border-color: #888; }
+
+/* Optional readings and messages */
+.MMM-BambuLab-BODK .bambu-chamber { font-size: 1em; color: #ccc; }
+.MMM-BambuLab-BODK .bambu-fan { font-size: 1em; color: #ccc; }
+.MMM-BambuLab-BODK .bambu-auxiliaryFan { font-size: 1em; color: #ccc; }
+.MMM-BambuLab-BODK .bambu-chamberFan { font-size: 1em; color: #ccc; }
+.MMM-BambuLab-BODK .bambu-speed { font-size: 1em; color: #ccc; }
+.MMM-BambuLab-BODK .bambu-updated { font-size: 1em; color: #ccc; }
+.MMM-BambuLab-BODK .bambu-waiting { font-size: 1em; color: #ccc; }
+.MMM-BambuLab-BODK .bambu-stale { font-size: 1em; color: #ffba69; }
+.MMM-BambuLab-BODK .bambu-error { font-size: 1em; color: #ffba69; }

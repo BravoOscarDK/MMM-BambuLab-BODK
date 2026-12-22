@@ -53,26 +53,37 @@ Module.register("MMM-BambuLab-BODK", {
     root.className = `bambu-bodk ${c.layout === "compact" ? "bambu-compact" : ""}`;
     root.style.width = c.width;
     if (c.hideWhenIdle && r.connection === "connected" && ["IDLE", "FINISH"].includes(s.state)) return root;
-    const add = (label, value, className = "") => {
+    const add = (label, value, className = "", parent = root) => {
       const row = document.createElement("div"); row.className = `bambu-row ${className}`;
       const key = document.createElement("span"); key.className = "bambu-label"; key.textContent = label;
       const val = document.createElement("span"); val.className = "bambu-value"; val.textContent = value;
-      row.append(key, val); root.appendChild(row); return row;
+      row.append(key, val); parent.appendChild(row); return row;
     };
     const n = value => value === null || value === undefined ? "—" : String(value);
-    if (c.showPrinterName) add("", c.printerName, "bambu-title bright");
+    if (c.showPrinterName) add(c.printerName, "", "bambu-title bright");
     const stale = r.updated && Date.now() - r.updated > c.staleAfter;
-    if (c.showConnection) add(this.t("connection"), this.t(r.connection), `bambu-${r.connection}`);
-    if (stale) add("", this.t("stale"), "bambu-warning");
+    const showState = c.showStatus && r.connection === "connected" && r.updated;
+    if (c.showConnection || showState) {
+      const status = add(c.showConnection ? this.t(r.connection) : "", showState ? this.t(s.state) : "",
+        "bambu-pair bambu-status bambu-" + r.connection);
+      if (showState && !stale && s.state === "RUNNING") status.lastChild.className += " bambu-printing";
+    }
+    if (stale) add("", this.t("stale"), "bambu-warning bambu-stale");
     if (r.connection !== "connected") {
-      if (!c.showConnection) add("", this.t(r.connection), "bambu-warning");
+      if (!c.showConnection) add(this.t(r.connection), "", "bambu-pair bambu-status bambu-warning");
       return root;
     }
-    if (!r.updated) { add("", this.t("waiting")); return root; }
-    if (c.showStatus) add(this.t("status"), this.t(s.state));
+    if (!r.updated) { add("", this.t("waiting"), "bambu-waiting"); return root; }
     if (c.showFile && s.file) add(this.t("file"), s.file, "bambu-file");
+    if (c.showLayers) add(this.t("layers"), `${n(s.layer)} / ${n(s.layers)}`, "bambu-layers");
+    if (c.showProgress || c.showRemaining) {
+      const summary = document.createElement("div");
+      summary.className = "bambu-row bambu-summary";
+      root.appendChild(summary);
+      if (c.showProgress) add(this.t("progress"), s.percent === null ? "—" : `${s.percent}%`, "bambu-percent", summary);
+      if (c.showRemaining) add(this.t("remaining"), s.remaining === null ? "—" : `${Math.floor(s.remaining / 60)}h ${s.remaining % 60}m`, "bambu-remaining", summary);
+    }
     if (c.showProgress) {
-      add(this.t("progress"), s.percent === null ? "—" : `${s.percent}%`);
       const bar = document.createElement("div"); bar.className = "bambu-progress";
       bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", this.t("progress"));
       bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100");
@@ -80,25 +91,46 @@ Module.register("MMM-BambuLab-BODK", {
       const fill = document.createElement("div"); fill.style.width = `${s.percent || 0}%`;
       bar.appendChild(fill); root.appendChild(bar);
     }
-    if (c.showRemaining) add(this.t("remaining"), s.remaining === null ? "—" : `${Math.floor(s.remaining / 60)}h ${s.remaining % 60}m`);
     if (c.showFinishTime) add(this.t("finishTime"), !stale && s.state === "RUNNING" && s.remaining !== null
-      ? new Date(r.updated + s.remaining * 60000).toLocaleTimeString(c.language || config.language || "en", { hour: "2-digit", minute: "2-digit" }) : "—");
-    if (c.showLayers) add(this.t("layers"), `${n(s.layer)} / ${n(s.layers)}`);
+      ? new Date(r.updated + s.remaining * 60000).toLocaleTimeString(c.language || config.language || "en", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "—", "bambu-finish");
     if (c.showTemperatures) {
-      add(this.t("nozzle"), `${n(s.nozzle)} / ${n(s.nozzleTarget)} °C`);
-      add(this.t("bed"), `${n(s.bed)} / ${n(s.bedTarget)} °C`);
+      add(`${this.t("nozzle")} ${n(s.nozzle)} / ${n(s.nozzleTarget)} °C`,
+        `${this.t("bed")} ${n(s.bed)} / ${n(s.bedTarget)} °C`, "bambu-pair bambu-temperatures");
     }
-    if (c.showChamber) add(this.t("chamber"), `${n(s.chamber)} °C`);
+    if (c.showChamber) add(this.t("chamber"), `${n(s.chamber)} °C`, "bambu-chamber");
     if (c.showFans) for (const key of ["fan", "auxiliaryFan", "chamberFan"]) {
-      add(this.t(key), s[key] === null ? "—" : `${Math.round(Math.min(15, Math.max(0, s[key])) / 15 * 100)}%`);
+      add(this.t(key), s[key] === null ? "—" : `${Math.round(Math.min(15, Math.max(0, s[key])) / 15 * 100)}%`, "bambu-" + key);
     }
-    if (c.showSpeed) add(this.t("speed"), this.t(["UNKNOWN", "silent", "standard", "sport", "ludicrous"][s.speed] || "UNKNOWN"));
-    if (c.showAMS) for (const tray of s.trays || []) {
-      const row = add(`AMS ${Number(tray.unit) + 1} · ${Number(tray.slot) + 1}`, `${tray.active ? "▶ " : ""}${tray.type}`, "bambu-tray");
-      if (tray.color) { const swatch = document.createElement("i"); swatch.style.backgroundColor = tray.color; row.lastChild.prepend(swatch); }
+    if (c.showSpeed) add(this.t("speed"), this.t(["UNKNOWN", "silent", "standard", "sport", "ludicrous"][s.speed] || "UNKNOWN"), "bambu-speed");
+    if (c.showAMS) {
+      const trays = [...(s.trays || [])].sort((a, b) => a.unit - b.unit || a.slot - b.slot);
+      let pair, previous;
+      for (const tray of trays) {
+        const slot = Number(tray.slot);
+        const id = tray.unit + ":" + Math.floor(slot / 2);
+        if (id !== previous) {
+          pair = document.createElement("div");
+          pair.className = "bambu-ams-pair";
+          root.appendChild(pair);
+          previous = id;
+        }
+        const row = add(`AMS ${Number(tray.unit) + 1}.${slot + 1}`, tray.type, "bambu-tray", pair);
+        row.style.gridColumn = String(slot % 2 + 1);
+        if (tray.color) {
+          const swatch = document.createElement("i");
+          swatch.style.backgroundColor = tray.color;
+          row.lastChild.prepend(swatch);
+        }
+        if (tray.active) {
+          const marker = document.createElement("span");
+          marker.className = "bambu-selected";
+          marker.textContent = "▶";
+          row.lastChild.prepend(marker);
+        }
+      }
     }
-    if (c.showErrors && s.error) add(this.t("error"), s.error, "bambu-warning");
-    if (c.showLastUpdate) add(this.t("updated"), new Date(r.updated).toLocaleTimeString(c.language || config.language || "en"));
+    if (c.showErrors && s.error) add(this.t("error"), s.error, "bambu-warning bambu-error");
+    if (c.showLastUpdate) add(this.t("updated"), new Date(r.updated).toLocaleTimeString(c.language || config.language || "en"), "bambu-updated");
     return root;
   }
 });

@@ -86,9 +86,9 @@ All display options accept `true` or `false` independently:
 | `showFile` | `true` | Job/file name |
 | `showProgress` | `true` | Percentage and progress bar |
 | `showRemaining` | `true` | Remaining hours and minutes |
-| `showFinishTime` | `true` | Estimated completion time while RUNNING |
+| `showFinishTime` | `true` | Estimated completion time while RUNNING (24-hour clock) |
 | `showLayers` | `true` | Current / total layers |
-| `showTemperatures` | `true` | Nozzle and bed, actual / target |
+| `showTemperatures` | `true` | Nozzle (left) and bed (right), actual / target |
 | `showChamber` | `false` | Chamber temperature |
 | `showFans` | `false` | Part, auxiliary and chamber fans |
 | `showSpeed` | `false` | Speed profile |
@@ -96,11 +96,13 @@ All display options accept `true` or `false` independently:
 | `showErrors` | `true` | Printer error code |
 | `showLastUpdate` | `false` | Last report time |
 
-Unreported values display as `—`. AMS appears only when AMS data is reported. External spools and camera images are not implemented. Fan percentages use the protocol's 0–15 scale. New firmware formats may need adjustments. Estimated finish time uses the report timestamp and remaining time; it is hidden for stale data or paused prints. The first state after startup or reconnection triggers no notification.
+Unreported values display as `—`. Progress appears on the left and remaining time on the right, above the progress bar. Each AMS uses two columns with slots 1 and 2 above slots 3 and 4. Missing slots leave their position empty. External spools and camera images are not implemented. Fan percentages use the protocol's 0–15 scale. New firmware formats may need adjustments. Estimated finish time uses the report timestamp and remaining time; it is hidden for stale data or paused prints. The first state after startup or reconnection triggers no notification.
 
 ### Styling
 
-Add overrides to `MagicMirror²/css/custom.css`:
+Copy the desired rules from [custom.example.css](custom.example.css) into `~/MagicMirror/css/custom.css`. The file includes separate sizes and colors for each field, the progress bar and AMS indicators. A green dot highlights fresh RUNNING reports. The active AMS slot shows an arrow before the filament color and material.
+
+For a quick theme change, use the following overrides.
 
 ```css
 .MMM-BambuLab-BODK .bambu-bodk {

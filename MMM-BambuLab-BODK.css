@@ -14,7 +14,38 @@
 .MMM-BambuLab-BODK .bambu-title { font-size: 1.2em; font-weight: 600; }
 .MMM-BambuLab-BODK .bambu-progress { background: var(--bambu-track); height: 7px; border-radius: 8px; overflow: hidden; margin: 8px 0 14px; }
 .MMM-BambuLab-BODK .bambu-progress > div { background: var(--bambu-accent); height: 100%; transition: width .3s ease; }
-.MMM-BambuLab-BODK .bambu-connected { color: var(--bambu-accent); }
+.MMM-BambuLab-BODK .bambu-connected .bambu-label { color: var(--bambu-accent); }
 .MMM-BambuLab-BODK .bambu-warning { color: var(--bambu-warning); }
-.MMM-BambuLab-BODK .bambu-tray i { display: inline-block; width: 12px; height: 12px; border: 1px solid #888; border-radius: 50%; margin-right: 7px; }
+.MMM-BambuLab-BODK .bambu-tray i { flex: none; display: inline-block; width: 12px; height: 12px; border: 1px solid #888; border-radius: 50%; }
 .MMM-BambuLab-BODK .bambu-compact { --bambu-font-size: 16px; --bambu-gap: 3px; }
+
+.MMM-BambuLab-BODK .bambu-title .bambu-label,
+.MMM-BambuLab-BODK .bambu-pair .bambu-label { opacity: 1; flex-shrink: 1; overflow-wrap: anywhere; }
+.MMM-BambuLab-BODK .bambu-title { gap: 0; }
+.MMM-BambuLab-BODK .bambu-temperatures { font-size: .9em; gap: 8px; }
+
+.MMM-BambuLab-BODK .bambu-printing { color: var(--bambu-accent); font-weight: 600; }
+.MMM-BambuLab-BODK .bambu-printing::before {
+  content: "";
+  display: inline-block;
+  width: .45em;
+  height: .45em;
+  margin-right: .4em;
+  vertical-align: .12em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.MMM-BambuLab-BODK .bambu-tray .bambu-value { display: flex; align-items: center; gap: 4px; }
+.MMM-BambuLab-BODK .bambu-selected { font-size: .8em; color: var(--bambu-accent); }
+
+.MMM-BambuLab-BODK .bambu-ams-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  font-size: .82em;
+}
+.MMM-BambuLab-BODK .bambu-tray { gap: 4px; }
+
+.MMM-BambuLab-BODK .bambu-summary { gap: 8px; font-size: .9em; }
+.MMM-BambuLab-BODK .bambu-summary .bambu-row { gap: 5px; margin-bottom: 0; align-items: baseline; }
+.MMM-BambuLab-BODK .bambu-remaining { margin-left: auto; }
