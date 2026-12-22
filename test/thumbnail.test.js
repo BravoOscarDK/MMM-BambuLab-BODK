@@ -3,6 +3,14 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { thumbnails, candidates, extract } = require("../lib/thumbnail");
 
+test("show plain FTPS errors without exposing connection details", () => {
+  const { diagnostic } = require("../lib/thumbnail");
+  assert.equal(diagnostic(new Error("Timeout (data socket)"), {}), "Timeout (data socket)");
+  assert.equal(diagnostic(new Error("printer\nsecret ABC"), {
+    host: "printer", accessCode: "secret", serial: "ABC"
+  }), "[hidden] [hidden] [hidden]");
+});
+
 test("read embedded plate PNG from compressed 3MF archive", async () => {
   const zip = Buffer.from("UEsDBBQAAAAIAIhbll10H9aiPwAAAEQAAAAUAAAATWV0YWRhdGEvcGxhdGVfMi5wbmfrDPBz5+WS4mJgYOD19HAJAtKMIMzBAiS3yvAwASluTxfHkIpbyX/+yzMwMzMxvF/sOhMozODp6ueyzimhCQBQSwECFAAUAAAACACIW5ZddB/Woj8AAABEAAAAFAAAAAAAAAAAAAAAAAAAAAAATWV0YWRhdGEvcGxhdGVfMi5wbmdQSwUGAAAAAAEAAQBCAAAAcQAAAAAA", "base64");
   assert.match(await extract(zip, 2), /^data:image\/png;base64,iVBOR/);

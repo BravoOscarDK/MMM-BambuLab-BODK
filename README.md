@@ -136,6 +136,8 @@ For a print named `Model_plate_3`, the helper tries the full job name first, the
 
 Explicit local 3MF paths take priority. Otherwise the helper first tries the cached job name, for example `/cache/Model_plate_3.3mf`. From the installed module directory, run `node lib/thumbnail.js "Model_plate_3.3mf"` with the actual cached filename to test one download and list embedded image names and sizes. The test reads the standard MagicMirror configuration and saves no files.
 
+The diagnostic reports login, byte counts, elapsed time and error details. Transfers allow 30 seconds of socket inactivity and up to five minutes overall per attempt. A slow transfer can continue in the background while print status updates.
+
 ## Language
 
 English is the default, independently of the MagicMirror² global language. Set the language in this module's `config`:
