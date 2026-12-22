@@ -82,6 +82,29 @@ test("frontend renders safe text and respects all display switches", () => {
   definition.config.showProgress = true;
   assert.deepEqual(rows[6], ["Estimated finish", "22:05"]);
   assert.deepEqual(rows[7], ["Nozzle 220 / 225 °C", "Bed 60 / 65 °C"]);
+  const readings = () => definition.getDom().children.slice(8)
+    .filter(row => row.className.includes("bambu-ams-reading"))
+    .map(row => row.children.map(child => child.textContent));
+  assert.deepEqual(readings(), []);
+  definition.reading.status.amsReadings = require("../lib/status").normalize({ ams: { ams: [
+    { id: "1", humidity_raw: "32", humidity: "3", temp: "25.4" },
+    { id: "0", humidity_raw: "0", humidity: "2", temp: "0.0" },
+    { id: "2", humidity_raw: "255", humidity: "0", temp: "255" }
+  ] } }).amsReadings;
+  assert.equal(definition.getDom().children[8].children[0].textContent, "AMS 1 · Humidity 2/5");
+  assert.deepEqual(readings(), [["AMS 1 · Humidity 2/5", ""], ["AMS 2 · Humidity 32%", "25.4 °C"]]);
+  definition.config.language = "da-DK";
+  definition.config.showAMSTemperature = false;
+  assert.deepEqual(readings()[1], ["AMS 2 · Fugt 32%", ""]);
+  definition.config.language = "fr";
+  assert.equal(definition.t("humidity"), "Humidity");
+  definition.config.showAMSHumidity = false;
+  assert.deepEqual(readings(), []);
+  definition.config.showAMSTemperature = true;
+  assert.deepEqual(readings(), [["AMS 2", "25.4 °C"]]);
+  definition.config.showAMSHumidity = true;
+  definition.config.language = "en";
+  definition.reading.status.amsReadings = [];
   assert.ok(root.children.some(row => row.children.some(child => child.textContent === "<img src=x>")));
   assert.match(root.children[1].lastChild.className, /bambu-printing/);
   for (const [code, label] of Object.entries({

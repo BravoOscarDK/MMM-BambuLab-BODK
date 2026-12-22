@@ -7,6 +7,7 @@ Module.register("MMM-BambuLab-BODK", {
     showPrinterName: true, showConnection: true, showStatus: true, showFile: true,
     showProgress: true, showRemaining: true, showFinishTime: true, showLayers: true,
     showTemperatures: true, showChamber: false, showFans: false, showSpeed: false,
+    showAMSHumidity: true, showAMSTemperature: true,
     showAMS: true, showErrors: true, showLastUpdate: false,
     notifications: false, notificationStates: ["RUNNING", "PAUSE", "FINISH", "FAILED"]
   },
@@ -44,7 +45,7 @@ Module.register("MMM-BambuLab-BODK", {
     this.reading = payload; this.updateDom(this.config.animationSpeed);
   },
   t(key) {
-    const language = this.config.language || config.language || "en";
+    const language = String(this.config.language || config.language || "en").toLowerCase().split("-")[0];
     return BambuBodkTexts[language]?.[key] || BambuBodkTexts.en[key] || key;
   },
   getDom() {
@@ -103,6 +104,14 @@ Module.register("MMM-BambuLab-BODK", {
     if (c.showTemperatures) {
       add(`${this.t("nozzle")} ${n(s.nozzle)} / ${n(s.nozzleTarget)} °C`,
         `${this.t("bed")} ${n(s.bed)} / ${n(s.bedTarget)} °C`, "bambu-pair bambu-temperatures");
+    }
+    for (const reading of s.amsReadings || []) {
+      const humidity = c.showAMSHumidity && reading.humidity;
+      const temperature = c.showAMSTemperature ? reading.temperature : null;
+      if (!humidity && temperature == null) continue;
+      const label = `AMS ${reading.unit + 1}`;
+      add(humidity ? `${label} · ${this.t("humidity")} ${humidity}` : label,
+        temperature == null ? "" : `${temperature} °C`, "bambu-pair bambu-temperatures bambu-ams-reading");
     }
     if (c.showChamber) add(this.t("chamber"), `${n(s.chamber)} °C`, "bambu-chamber");
     if (c.showFans) for (const key of ["fan", "auxiliaryFan", "chamberFan"]) {

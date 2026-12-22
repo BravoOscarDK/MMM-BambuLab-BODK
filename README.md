@@ -50,6 +50,8 @@ Add this entry to the `modules` array in `~/MagicMirror/config/config.js`, then 
     accessCode: "YOUR_LAN_ACCESS_CODE",
     printerName: "My Bambu Lab",
     language: "en",
+    showAMSHumidity: true,
+    showAMSTemperature: true,
     showAMS: true,
     showFans: false,
     showChamber: false
@@ -92,6 +94,8 @@ All display options accept `true` or `false` independently:
 | `showChamber` | `false` | Chamber temperature |
 | `showFans` | `false` | Part, auxiliary and chamber fans |
 | `showSpeed` | `false` | Speed profile |
+| `showAMSHumidity` | `true` | AMS relative humidity (%) or the reported level (1–5) below Nozzle and Bed |
+| `showAMSTemperature` | `true` | AMS temperature in °C on the same row, independent of slot visibility |
 | `showAMS` | `true` | AMS slots, materials, colors and active slot |
 | `showErrors` | `true` | Printer error code |
 | `showLastUpdate` | `false` | Last report time |
@@ -141,6 +145,8 @@ npm install
 Restart MagicMirror² using your usual startup method. Keep your module settings in `~/MagicMirror/config/config.js`. If Git reports local changes or diverging branches, preserve those changes and resolve the issue before updating. A ZIP download or copied folder must be replaced manually or migrated to a Git clone before using `git pull`.
 
 ## Troubleshooting
+
+Each AMS gets a row only when it reports a visible reading. Sensor availability depends on the hardware and firmware. The module uses MQTT `humidity_raw` (1–100%) or falls back to `humidity` (1–5). It treats zero readings as unavailable and displays `temp` only between 0 and 100 °C (exclusive).
 
 For connection errors, check IP address, port, serial number, LAN access code, local access settings and firewall. The module reconnects every five seconds. "Waiting for printer data" means MQTT is connected but no report has arrived. Error codes are displayed as reported; consult Bambu Lab for their meaning.
 

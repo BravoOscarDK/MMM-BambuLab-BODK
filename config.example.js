@@ -23,6 +23,8 @@
     showChamber: false,
     showFans: false,
     showSpeed: false,
+    showAMSHumidity: true,
+    showAMSTemperature: true,
     showAMS: true,
     showErrors: true,
     showLastUpdate: false,
