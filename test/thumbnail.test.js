@@ -47,10 +47,16 @@ test("resolve a numbered print job to its project and select the hinted plate", 
   const update = thumbnails({}, () => {}, async (...values) => { args = values; return null; });
   update({ gcode_state: "RUNNING", subtask_name: "Model_P1S_plate_3" });
   const [, paths, plate, , hint] = args;
-  assert.equal(paths[0], "/Model_P1S_plate_3.gcode.3mf");
+  assert.equal(paths[0], "/cache/Model_P1S_plate_3.3mf");
   assert.ok(paths.includes("/cache/Model_P1S.3mf"));
   assert.equal(hint, 3);
   assert.equal(await extract(zip, plate), null);
   assert.match(await extract(zip, plate, hint), /^data:image\/png/);
   assert.equal(await extract(zip, 2, hint), null);
+});
+
+test("try the cached project before a double-suffixed toolpath", () => {
+  const report = { subtask_name: "Model_plate_3", gcode_file: "Model_plate_3_plate_3.gcode" };
+  assert.equal(candidates(report)[0], "/cache/Model_plate_3.3mf");
+  assert.equal(candidates({ ...report, url: "file:///sdcard/jobs/Actual.3mf" })[0], "/jobs/Actual.3mf");
 });

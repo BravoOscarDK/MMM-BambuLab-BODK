@@ -134,6 +134,8 @@ The helper also checks local paths in the printer's `url` field. It never connec
 
 For a print named `Model_plate_3`, the helper tries the full job name first, then looks for `Model.gcode.3mf` or `Model.3mf`. If multiple previews exist and the printer supplies no explicit plate number, the suffix selects plate 3.
 
+Explicit local 3MF paths take priority. Otherwise the helper first tries the cached job name, for example `/cache/Model_plate_3.3mf`. From the installed module directory, run `node lib/thumbnail.js "Model_plate_3.3mf"` with the actual cached filename to test one download and list embedded image names and sizes. The test reads the standard MagicMirror configuration and saves no files.
+
 ## Language
 
 English is the default, independently of the MagicMirror² global language. Set the language in this module's `config`:
