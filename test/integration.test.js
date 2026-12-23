@@ -167,3 +167,37 @@ test("frontend renders safe text and respects all display switches", () => {
   assert.equal(definition.getDom().children.length, 0);
   definition.reading.connection = "offline"; assert.equal(definition.getDom().children.length, 1);
 });
+
+test("frequent reports refresh only visible changes and default to no fade", () => {
+  let view;
+  class Element {
+    constructor(tag) { this.tag = tag; this.children = []; this.style = {}; }
+    append(...items) { this.children.push(...items); }
+    appendChild(item) { this.append(item); }
+    get lastChild() { return this.children.at(-1); }
+    setAttribute(key, value) { this[key] = value; }
+    isEqualNode(other) { return JSON.stringify(this) === JSON.stringify(other); }
+  }
+  vm.runInNewContext(source("MMM-BambuLab-BODK.js"), {
+    Module: { register: (_, value) => { view = value; } },
+    document: { createElement: tag => new Element(tag) }
+  });
+  view.config = { ...view.defaults };
+  const speeds = [];
+  view.updateDom = speed => { speeds.push(speed); view.getDom(); };
+  const now = Date.now();
+  const report = (updated, nozzle) => view.socketNotificationReceived("BAMBU_STATUS", {
+    id: view.identifier, connection: "connected", updated, status: { state: "IDLE", nozzle }
+  });
+  report(now, 210);
+  report(now + 1000, 210.2);
+  assert.deepEqual(speeds, [0]);
+  assert.equal(view.reading.updated, now + 1000);
+  view.config.animationSpeed = 150;
+  report(now + 2000, 211);
+  assert.deepEqual(speeds, [0, 150]);
+  view.reading.updated = now - view.config.staleAfter - 1;
+  view.refresh(0);
+  view.refresh(0);
+  assert.deepEqual(speeds, [0, 150, 0]);
+});

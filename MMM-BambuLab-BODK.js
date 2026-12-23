@@ -3,7 +3,7 @@ Module.register("MMM-BambuLab-BODK", {
   defaults: {
     host: "", port: 8883, serial: "", accessCode: "", printerName: "Bambu Lab",
     rejectUnauthorized: false, language: "en", layout: "default", width: "320px",
-    animationSpeed: 300, staleAfter: 180000, hideWhenIdle: false,
+    animationSpeed: 0, staleAfter: 180000, hideWhenIdle: false,
     showPrinterName: true, showConnection: true, showStatus: true, showFile: true,
     showPrintThumbnail: false, thumbnailSize: 80,
     showProgress: true, showRemaining: true, showFinishTime: true, showLayers: true,
@@ -17,7 +17,7 @@ Module.register("MMM-BambuLab-BODK", {
   start() {
     this.reading = { connection: "connecting" };
     this.previousState = null;
-    this.timer = setInterval(() => this.updateDom(0), 30000);
+    this.timer = setInterval(() => this.refresh(0), 30000);
   },
   notificationReceived(notification) {
     if (notification === "DOM_OBJECTS_CREATED") this.configure();
@@ -34,13 +34,13 @@ Module.register("MMM-BambuLab-BODK", {
   },
   resume() {
     clearInterval(this.timer);
-    this.timer = setInterval(() => this.updateDom(0), 30000);
-    this.configure(); this.updateDom(0);
+    this.timer = setInterval(() => this.refresh(0), 30000);
+    this.configure(); this.refresh(0);
   },
   socketNotificationReceived(notification, payload) {
     if (notification === "BAMBU_THUMBNAIL" && payload.id === this.identifier) {
       this.thumbnail = payload.image;
-      this.updateDom(0);
+      this.refresh(0);
       return;
     }
     if (notification !== "BAMBU_STATUS" || payload.id !== this.identifier) return;
@@ -52,7 +52,7 @@ Module.register("MMM-BambuLab-BODK", {
     }
     if (payload.connection === "connected" && state && state !== "UNKNOWN") this.previousState = state;
     else if (payload.connection !== "connected") this.previousState = null;
-    this.reading = payload; this.updateDom(this.config.animationSpeed);
+    this.reading = payload; this.refresh(this.config.animationSpeed);
   },
   t(key) {
     const language = String(this.config.language || "en").toLowerCase().split("-")[0];
@@ -60,7 +60,18 @@ Module.register("MMM-BambuLab-BODK", {
     key ||= "UNKNOWN";
     return texts?.[language]?.[key] || texts?.en?.[key] || key;
   },
+  refresh(speed) {
+    const next = this.buildDom();
+    if (next.isEqualNode(this.pendingDom || this.displayedDom || null)) return;
+    this.pendingDom = next;
+    this.updateDom(speed);
+  },
   getDom() {
+    this.displayedDom = this.pendingDom || this.buildDom();
+    this.pendingDom = null;
+    return this.displayedDom;
+  },
+  buildDom() {
     const c = this.config, r = this.reading, s = r.status || {};
     const root = document.createElement("div");
     root.className = `bambu-bodk ${c.layout === "compact" ? "bambu-compact" : ""}`;

@@ -73,7 +73,7 @@ See [config.example.js](config.example.js) for all display switches. Add a separ
 | `language` | `"en"` | English (`en`) or Danish (`da`); an empty value follows the MagicMirror² global language |
 | `layout` | `"default"` | `default` or `compact` |
 | `width` | `"320px"` | CSS width |
-| `animationSpeed` | `300` | DOM transition duration in milliseconds |
+| `animationSpeed` | `0` | Transition duration in milliseconds. Set to 0 to prevent fading on frequent printer updates. Identical views skip the refresh. |
 | `staleAfter` | `180000` | Milliseconds without a report before showing a warning |
 | `hideWhenIdle` | `false` | Hide module content while IDLE or FINISH |
 | `rejectUnauthorized` | `false` | Allow the printer's self-signed TLS certificate. Use on a trusted LAN. True requires a certificate trusted by Node.js. |
